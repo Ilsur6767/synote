@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+qa/
+exports/
+CONTEXT.md
+test-results/
+playwright-report/
+.vercel/
+.pages/
+.dev.vars*
+.wrangler/
+*.log

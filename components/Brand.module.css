@@ -1,0 +1,176 @@
+/* В покое это обычный логотип. Движение включается только при первом рендере. */
+.brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  font: 780 clamp(30px, 2.9vw, 44px)/1 var(--serif);
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  --zoom: 2.45;
+}
+.ribbon {
+  width: 0.9em;
+  height: 1.2em;
+}
+.ribbon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tail,
+.curtain {
+  display: none;
+}
+.word {
+  white-space: nowrap;
+}
+.word span {
+  display: inline-block;
+}
+@media (max-width: 760px) {
+  .brand {
+    font-size: 29px;
+    --zoom: 1.95;
+  }
+}
+@media (max-width: 340px) {
+  .brand {
+    --zoom: 1.68;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .curtain,
+  .curtain:hover {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    padding: 0;
+    border-radius: 0;
+    background: var(--paper);
+    cursor: default;
+    animation: open 2200ms both;
+  }
+  .brand[data-playing="true"] {
+    z-index: 11;
+    pointer-events: none;
+    animation: dock 2200ms both;
+  }
+  /* Один и тот же узел проходит от центра окна до своей позиции в шапке. */
+  .brand[data-playing="true"] .ribbon {
+    animation: slide 630ms 410ms cubic-bezier(0.58, 0, 0.17, 1) both;
+  }
+  .brand[data-playing="true"] .top {
+    animation: left 225ms ease-out both;
+  }
+  .brand[data-playing="true"] .fold {
+    animation:
+      right 190ms 190ms ease-in-out both,
+      ink 640ms 190ms ease-out both;
+  }
+  .brand[data-playing="true"] .bottom {
+    animation: left 200ms 340ms ease-in-out both;
+  }
+  .brand[data-playing="true"] .tail {
+    display: block;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sweep 930ms 490ms both;
+  }
+  .brand[data-playing="true"] .word span {
+    animation: letter 480ms calc(650ms + var(--i) * 67ms)
+      cubic-bezier(0.21, 0.76, 0.24, 1) both;
+  }
+}
+@keyframes open {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes dock {
+  0%,
+  66% {
+    transform: translate(
+        calc(50vw - var(--pad) - 50%),
+        calc(50dvh - var(--header) / 2)
+      )
+      scale(var(--zoom));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.18, 1);
+  }
+  95%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(1.72em);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+/* Сгибы идут в противоположных направлениях, каждый от края предыдущего. */
+.top,
+.bottom,
+.fold {
+  transform-box: fill-box;
+}
+@keyframes left {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes ink {
+  0%,
+  36% {
+    fill: var(--accent);
+  }
+  100% {
+    fill: var(--fold);
+  }
+}
+@keyframes sweep {
+  0% {
+    clip-path: polygon(-12% 0, 0 0, -12% 100%, -12% 100%);
+    animation-timing-function: cubic-bezier(0.42, 0, 0.35, 1);
+  }
+  53% {
+    clip-path: polygon(0 0, 112% 0, 100% 100%, 0 100%);
+    transform: scaleY(1);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.15, 1);
+  }
+  100% {
+    clip-path: polygon(118% 0, 118% 0, 100% 100%, 100% 100%);
+    transform: scaleY(0.25);
+  }
+}
+@keyframes letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.29em) rotate(7deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
